@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Aprender Verbos en Español</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f7ff;
+      text-align: center;
+      padding: 20px;
+    }
+    h1 { color: #2b5cff; }
+    select, button {
+      font-size: 16px;
+      padding: 8px;
+      margin: 10px;
+    }
+    #question { font-weight: bold; margin-top: 20px; }
+    #result { font-size: 18px; margin-top: 10px; }
+  </style>
+</head>
+<body>
+
+<h1>🎤 Aprende Verbos en Español</h1>
+
+<p>Elige un verbo:</p>
+<select id="verbSelect">
+  <option value="hablar">Hablar</option>
+  <option value="comer">Comer</option>
+  <option value="vivir">Vivir</option>
+</select>
+
+<br>
+<button onclick="askQuestion()">🤖 Preguntar con voz</button>
+
+<p id="question"></p>
+<p id="result"></p>
+
+<script>
+/* =============================
+   CONJUGACIONES
+============================= */
+const verbs = {
+  hablar: {
+    indicativo: {
+      presente: {
+        yo: "hablo", tú: "hablas", él: "habla",
+        nosotros: "hablamos", vosotros: "habláis", ellos: "hablan"
+      }
+    },
+    subjuntivo: {
+      presente: {
+        yo: "hable", tú: "hables", él: "hable",
+        nosotros: "hablemos", vosotros: "habléis", ellos: "hablen"
+      }
+    },
+    imperativo: {
+      tú: "habla",
+      negativo: "no hables"
+    }
+  },
+
+  comer: {
+    indicativo: {
+      presente: {
+        yo: "como", tú: "comes", él: "come",
+        nosotros: "comemos", vosotros: "coméis", ellos: "comen"
+      }
+    }
+  },
+
+  vivir: {
+    indicativo: {
+      presente: {
+        yo: "vivo", tú: "vives", él: "vive",
+        nosotros: "vivimos", vosotros: "vivís", ellos: "viven"
+      }
+    }
+  }
+};
+
+/* =============================
+   VOZ
+============================= */
+const synth = window.speechSynthesis;
+const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+recognition.lang = "es-ES";
+
+function speak(text) {
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = "es-ES";
+  synth.speak(utter);
+}
+
+/* =============================
+   JUEGO
+============================= */
+function askQuestion() {
+  const verb = document.getElementById("verbSelect").value;
+  const correctAnswer = verbs[verb].indicativo.presente.yo;
+
+  const questionText = `¿Cómo se conjuga el verbo ${verb} en presente para yo?`;
+  document.getElementById("question").innerText = questionText;
+  document.getElementById("result").innerText = "";
+
+  speak(questionText);
+
+  recognition.start();
+
+  recognition.onresult = (event) => {
+    const answer = event.results[0][0].transcript.toLowerCase();
+
+    if (answer.includes(correctAnswer)) {
+      document.getElementById("result").innerText = "¡Correcto! 🎉";
+      speak("¡Muy bien! Has acertado");
+    } else {
+      document.getElementById("result").innerText =
+        `Casi 😊 La respuesta correcta es "${correctAnswer}"`;
+      speak(`Casi. La respuesta correcta es ${correctAnswer}`);
+    }
+  };
+}
+</script>
+
+</body>
+</html>
